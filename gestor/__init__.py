@@ -34,9 +34,34 @@ def create_app(config_extra=None):
     # 2. La carpeta "instance" guardará el archivo SQLite; se crea si no existe.
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # 3. Registro de las rutas (definidas en el blueprint de rutas.py).
+    # 3. Base de datos: cierre automático de conexiones y creación del esquema.
+    from . import db
+
+    db.init_app(app)
+
+    # 4. Comando "flask cargar-ejemplos" para cargar tareas de prueba.
+    from . import datos_ejemplo
+
+    datos_ejemplo.init_app(app)
+
+    # 5. Filtro de plantilla para mostrar las fechas en formato español.
+    app.add_template_filter(formato_fecha, "fecha")
+
+    # 6. Registro de las rutas (definidas en el blueprint de rutas.py).
     from . import rutas
 
     app.register_blueprint(rutas.bp)
 
     return app
+
+
+def formato_fecha(valor):
+    """Convierte una fecha ISO 'AAAA-MM-DD' en 'DD/MM/AAAA'.
+
+    Se usa en las plantillas como {{ tarea.fecha_limite | fecha }}.
+    Si no hay fecha devuelve un texto vacío.
+    """
+    if not valor:
+        return ""
+    anio, mes, dia = valor.split("-")
+    return f"{dia}/{mes}/{anio}"

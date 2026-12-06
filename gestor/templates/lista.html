@@ -1,0 +1,50 @@
+{# Listado de tareas (RF-02). En fases posteriores se añadirán los botones
+   de acción, los filtros, la búsqueda, el orden y el aviso de vencidas. #}
+{% extends "base.html" %}
+
+{% block contenido %}
+    <h1>Mis tareas</h1>
+
+    {% if tareas %}
+        <p class="resumen">{{ tareas | length }} tarea{{ "s" if tareas | length != 1 }}</p>
+
+        <ul class="lista-tareas">
+            {% for tarea in tareas %}
+                <li class="tarea {{ 'tarea-completada' if tarea.completada }}">
+                    <div class="tarea-cabecera">
+                        <h2 class="tarea-titulo">{{ tarea.titulo }}</h2>
+                        <span class="estado">
+                            {{ "Completada" if tarea.completada else "Pendiente" }}
+                        </span>
+                    </div>
+
+                    {% if tarea.descripcion %}
+                        <p class="tarea-descripcion">{{ tarea.descripcion }}</p>
+                    {% endif %}
+
+                    <ul class="tarea-datos">
+                        <li>
+                            <span class="etiqueta prioridad-{{ tarea.prioridad }}">
+                                Prioridad {{ tarea.prioridad }}
+                            </span>
+                        </li>
+                        <li><span class="etiqueta">{{ tarea.categoria }}</span></li>
+                        <li>
+                            {% if tarea.fecha_limite %}
+                                Fecha límite:
+                                <time datetime="{{ tarea.fecha_limite }}">{{ tarea.fecha_limite | fecha }}</time>
+                            {% else %}
+                                Sin fecha límite
+                            {% endif %}
+                        </li>
+                    </ul>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="vacio">
+            Todavía no hay tareas. Puedes cargar tareas de ejemplo con
+            <code>flask --app app cargar-ejemplos</code>.
+        </p>
+    {% endif %}
+{% endblock %}

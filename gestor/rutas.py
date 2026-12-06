@@ -7,14 +7,14 @@ redirecciones. No contiene SQL (RNF-05).
 
 from flask import Blueprint, render_template
 
+from . import repositorio
+
 # Blueprint que agrupa todas las rutas del gestor de tareas.
 bp = Blueprint("tareas", __name__)
 
 
 @bp.route("/")
-def inicio():
-    """Página de inicio provisional (fase 0).
-
-    En la fase 1 se sustituirá por el listado de tareas (RF-02).
-    """
-    return render_template("inicio.html")
+def lista():
+    """Listado de todas las tareas con sus datos principales (RF-02)."""
+    tareas = repositorio.listar()
+    return render_template("lista.html", tareas=tareas)

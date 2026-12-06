@@ -56,3 +56,89 @@ body {
 .mensaje-error {
     background-color: #fde8e8;
 }
+
+/* ---------- Listado de tareas (fase 1) ---------- */
+
+.resumen,
+.vacio {
+    color: #52606d;
+}
+
+.lista-tareas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Cada tarea se muestra como una tarjeta */
+.tarea {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 6px;
+}
+
+/* Título y estado en la misma línea; en pantallas estrechas pasan abajo */
+.tarea-cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tarea-titulo {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+/* Las tareas completadas se muestran atenuadas y tachadas */
+.tarea-completada .tarea-titulo {
+    text-decoration: line-through;
+    color: #7b8794;
+}
+
+.estado {
+    font-size: 0.85rem;
+    color: #52606d;
+}
+
+.tarea-descripcion {
+    margin: 0.25rem 0 0;
+    color: #3e4c59;
+}
+
+/* Datos secundarios (prioridad, categoría y fecha) en fila */
+.tarea-datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+}
+
+.etiqueta {
+    display: inline-block;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background-color: #e4e7eb;
+}
+
+/* Colores por prioridad */
+.prioridad-alta {
+    background-color: #fde8e8;
+    color: #9b1c1c;
+}
+
+.prioridad-media {
+    background-color: #fff4e5;
+    color: #8a4b08;
+}
+
+.prioridad-baja {
+    background-color: #e3f9e5;
+    color: #1d6b2c;
+}

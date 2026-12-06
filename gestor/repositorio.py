@@ -7,6 +7,8 @@ Todas las consultas usan parámetros (?) en lugar de concatenar texto, lo que
 evita la inyección SQL.
 """
 
+from datetime import date
+
 from .constantes import ORDEN_POR_DEFECTO
 from .db import get_db, normalizar
 
@@ -24,7 +26,7 @@ _ORDEN_SQL = {
 
 
 def listar(estado=None, prioridad=None, texto=None,
-           orden=ORDEN_POR_DEFECTO):
+           orden=ORDEN_POR_DEFECTO, hoy=None):
     """Devuelve las tareas que cumplen los filtros indicados (RF-02).
 
     Todos los filtros son opcionales y combinables:
@@ -33,9 +35,21 @@ def listar(estado=None, prioridad=None, texto=None,
     :param texto: texto a buscar en el título, sin distinguir mayúsculas
         ni tildes (RF-10).
     :param orden: una de las claves de constantes.ORDENES (RF-07).
+    :param hoy: fecha de referencia para calcular las vencidas (RF-08). Por
+        defecto, la fecha local del equipo; las pruebas pueden fijar otra.
+
+    Cada fila incluye la columna calculada "vencida": 1 si la tarea está
+    pendiente y su fecha límite es anterior a hoy, 0 en otro caso. Una
+    tarea que vence hoy no está vencida. Si no tiene fecha, la comparación
+    con NULL no se cumple y tampoco se marca.
     """
+    # La fecha se calcula en Python (hora local del equipo) y no con
+    # date('now') de SQLite, que usa la hora UTC: cerca de la medianoche
+    # ambas podrían dar días distintos.
+    hoy = hoy or date.today().isoformat()
+
     condiciones = []
-    parametros = []
+    parametros = [hoy]  # primer parámetro: el de la columna "vencida"
 
     if estado == "pendiente":
         condiciones.append("completada = 0")
@@ -58,7 +72,9 @@ def listar(estado=None, prioridad=None, texto=None,
     return get_db().execute(
         f"""
         SELECT id, titulo, descripcion, fecha_limite, prioridad, categoria,
-               completada
+               completada,
+               CASE WHEN completada = 0 AND fecha_limite < ?
+                    THEN 1 ELSE 0 END AS vencida
         FROM tareas
         {where}
         ORDER BY {order_by}

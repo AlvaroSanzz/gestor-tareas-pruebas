@@ -17,9 +17,9 @@ ESTADOS = ("pendiente", "completada")
 # Órdenes disponibles en el listado (RF-07): clave -> texto del desplegable.
 # La traducción de cada clave a SQL está en repositorio.py.
 ORDENES = {
-    "recientes": "Más recientes primero",
-    "fecha_asc": "Fecha límite: más próxima primero",
-    "fecha_desc": "Fecha límite: más lejana primero",
+    "recientes": "Más recientes",
+    "fecha_asc": "Fecha: más próxima",
+    "fecha_desc": "Fecha: más lejana",
 }
 
 # Orden que se aplica si no se elige ninguno

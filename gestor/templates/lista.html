@@ -1,5 +1,5 @@
-{# Listado de tareas (RF-02) con filtros (RF-06), orden (RF-07) y
-   búsqueda (RF-10).
+{# Listado de tareas (RF-02) con filtros (RF-06), orden (RF-07),
+   búsqueda (RF-10) y aviso de tareas vencidas (RF-08).
    Variables que recibe:
      - tareas: tareas que cumplen los filtros.
      - filtros: valores actuales de estado, prioridad, q y orden.
@@ -73,12 +73,19 @@
 
         <ul class="lista-tareas">
             {% for tarea in tareas %}
-                <li class="tarea {{ 'tarea-completada' if tarea.completada }}">
+                {# Las tareas vencidas (RF-08) se distinguen con tres señales
+                   que no dependen solo del color: borde lateral grueso,
+                   etiqueta de texto "Vencida" y aviso junto a la fecha. #}
+                <li class="tarea {{ 'tarea-completada' if tarea.completada }} {{ 'tarea-vencida' if tarea.vencida }}">
                     <div class="tarea-cabecera">
                         <h2 class="tarea-titulo">{{ tarea.titulo }}</h2>
-                        <span class="estado">
-                            {{ "Completada" if tarea.completada else "Pendiente" }}
-                        </span>
+                        {% if tarea.vencida %}
+                            <span class="estado estado-vencida">⚠ Vencida</span>
+                        {% else %}
+                            <span class="estado {{ 'estado-completada' if tarea.completada }}">
+                                {{ "✓ Completada" if tarea.completada else "Pendiente" }}
+                            </span>
+                        {% endif %}
                     </div>
 
                     {% if tarea.descripcion %}
@@ -92,10 +99,11 @@
                             </span>
                         </li>
                         <li><span class="etiqueta">{{ tarea.categoria }}</span></li>
-                        <li>
+                        <li class="{{ 'fecha-vencida' if tarea.vencida }}">
                             {% if tarea.fecha_limite %}
                                 Fecha límite:
                                 <time datetime="{{ tarea.fecha_limite }}">{{ tarea.fecha_limite | fecha }}</time>
+                                {%- if tarea.vencida %} (plazo superado){% endif %}
                             {% else %}
                                 Sin fecha límite
                             {% endif %}

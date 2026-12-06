@@ -1,8 +1,42 @@
-/* Estilos del gestor de tareas.
-   Fase 0: estilos básicos de la página. El diseño completo y responsive
-   (RNF-04) se termina en la fase 6. */
+/* ==========================================================================
+   Estilos del gestor de tareas
+   --------------------------------------------------------------------------
+   Diseño "mobile first" (RNF-04): los estilos base son para pantallas
+   estrechas (desde 320-375 px) y las media queries del final amplían el
+   diseño en pantallas más anchas. No se usa ningún framework externo, así
+   que la aplicación funciona sin conexión a Internet.
+   ========================================================================== */
 
-/* Que el ancho de los elementos incluya el relleno y el borde */
+
+/* ---------- 1. Variables de color ---------- */
+
+:root {
+    --color-texto: #1f2933;
+    --color-texto-suave: #52606d;
+    --color-fondo: #f5f7fa;
+    --color-superficie: #ffffff;
+    --color-borde: #d9e2ec;
+    --color-borde-campo: #9aa5b1;
+    --color-marca: #2f4858;
+    --color-marca-oscuro: #243b4a;
+    --color-foco: #2563eb;
+
+    --color-exito: #1d6b2c;
+    --color-exito-fondo: #e3f9e5;
+    --color-aviso: #8a4b08;
+    --color-aviso-fondo: #fff4e5;
+    --color-peligro: #b42318;
+    --color-peligro-oscuro: #9b1c1c;
+    --color-peligro-fondo: #fde8e8;
+    --color-peligro-borde: #e0a3a3;
+
+    --radio: 6px;
+}
+
+
+/* ---------- 2. Base ---------- */
+
+/* El ancho de los elementos incluye relleno y borde */
 *,
 *::before,
 *::after {
@@ -12,15 +46,37 @@
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
     line-height: 1.5;
-    color: #1f2933;
-    background-color: #f5f7fa;
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
 }
 
-/* Cabecera superior */
+h1 {
+    margin: 0.5rem 0;
+    font-size: 1.5rem;
+}
+
+code {
+    overflow-wrap: anywhere;
+}
+
+/* Contorno visible al navegar con el teclado (accesibilidad) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--color-foco);
+    outline-offset: 2px;
+}
+
+
+/* ---------- 3. Estructura de la página ---------- */
+
 .cabecera {
     padding: 0.75rem 1rem;
-    background-color: #2f4858;
+    background-color: var(--color-marca);
 }
 
 .logo {
@@ -36,32 +92,198 @@ body {
     padding: 1rem;
 }
 
-/* Mensajes flash */
+/* Título de la página y botón principal en la misma línea si caben */
+.cabecera-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+
+/* ---------- 4. Mensajes flash ---------- */
+
 .mensajes {
     list-style: none;
     padding: 0;
+    margin: 0 0 1rem;
 }
 
 .mensaje {
     padding: 0.5rem 0.75rem;
     margin-bottom: 0.5rem;
+    border-left: 4px solid var(--color-marca);
     border-radius: 4px;
     background-color: #e3f2fd;
 }
 
 .mensaje-exito {
-    background-color: #e3f9e5;
+    border-left-color: var(--color-exito);
+    background-color: var(--color-exito-fondo);
 }
 
 .mensaje-error {
-    background-color: #fde8e8;
+    border-left-color: var(--color-peligro);
+    background-color: var(--color-peligro-fondo);
 }
 
-/* ---------- Listado de tareas (fase 1) ---------- */
 
-.resumen,
+/* ---------- 5. Botones ---------- */
+
+/* Altura mínima de 44 px: tamaño cómodo para pulsar con el dedo */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: 4px;
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.boton:hover {
+    background-color: #f0f4f8;
+}
+
+.boton-principal {
+    border-color: var(--color-marca);
+    background-color: var(--color-marca);
+    color: #ffffff;
+}
+
+.boton-principal:hover {
+    background-color: var(--color-marca-oscuro);
+}
+
+.boton-pequeno {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.boton-exito {
+    border-color: var(--color-exito);
+    color: var(--color-exito);
+}
+
+.boton-exito:hover {
+    background-color: var(--color-exito-fondo);
+}
+
+/* Variante discreta para el listado: texto y borde en rojo */
+.boton-peligro-suave {
+    border-color: var(--color-peligro-borde);
+    color: var(--color-peligro-oscuro);
+}
+
+.boton-peligro-suave:hover {
+    background-color: var(--color-peligro-fondo);
+}
+
+/* Variante destacada para la confirmación definitiva del borrado */
+.boton-peligro {
+    border-color: var(--color-peligro);
+    background-color: var(--color-peligro);
+    color: #ffffff;
+}
+
+.boton-peligro:hover {
+    background-color: var(--color-peligro-oscuro);
+}
+
+
+/* ---------- 6. Barra de filtros (RF-06, RF-07, RF-10) ---------- */
+
+/* En móvil: búsqueda a todo el ancho y desplegables de dos en dos */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+}
+
+.filtro {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 130px;
+    min-width: 0;
+}
+
+.filtro-busqueda {
+    flex-basis: 100%;
+}
+
+.filtro label {
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.filtros-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex-basis: 100%;
+}
+
+.filtros-acciones .boton {
+    flex: 1 1 auto;
+}
+
+
+/* ---------- 7. Campos de formulario (comunes a filtros y formulario) ---------- */
+
+/* Tamaño de letra de 1rem (16 px): evita que los móviles amplíen la página
+   al tocar un campo */
+.campo input,
+.campo textarea,
+.campo select,
+.filtro input,
+.filtro select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem;
+    border: 1px solid var(--color-borde-campo);
+    border-radius: 4px;
+    background-color: var(--color-superficie);
+    color: var(--color-texto);
+    font: inherit;
+}
+
+
+/* ---------- 8. Listado de tareas (RF-02) ---------- */
+
+.resumen {
+    margin: 0 0 0.5rem;
+    color: var(--color-texto-suave);
+}
+
 .vacio {
-    color: #52606d;
+    padding: 1rem;
+    background-color: var(--color-superficie);
+    border: 1px dashed var(--color-borde-campo);
+    border-radius: var(--radio);
+    color: var(--color-texto-suave);
+}
+
+.vacio p {
+    margin: 0 0 0.5rem;
+}
+
+.vacio p:last-child {
+    margin-bottom: 0;
 }
 
 .lista-tareas {
@@ -70,49 +292,52 @@ body {
     margin: 0;
 }
 
-/* Cada tarea se muestra como una tarjeta */
+/* Cada tarea es una tarjeta. El borde izquierdo grueso es transparente
+   por defecto y se colorea en las tareas vencidas. */
 .tarea {
     margin-bottom: 0.75rem;
-    padding: 0.75rem 1rem;
-    background-color: #ffffff;
-    border: 1px solid #d9e2ec;
-    border-radius: 6px;
+    padding: 0.75rem;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-left: 5px solid var(--color-borde);
+    border-radius: var(--radio);
 }
 
-/* Título y estado en la misma línea; en pantallas estrechas pasan abajo */
+/* Título y estado en la misma línea; si no caben, el estado baja */
 .tarea-cabecera {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.25rem 0.75rem;
 }
 
+/* overflow-wrap evita que un título largo sin espacios desborde la tarjeta */
 .tarea-titulo {
     margin: 0;
     font-size: 1.1rem;
-}
-
-/* Las tareas completadas se muestran atenuadas y tachadas */
-.tarea-completada .tarea-titulo {
-    text-decoration: line-through;
-    color: #7b8794;
+    overflow-wrap: anywhere;
 }
 
 .estado {
     font-size: 0.85rem;
-    color: #52606d;
+    color: var(--color-texto-suave);
+    white-space: nowrap;
 }
 
+/* pre-line respeta los saltos de línea escritos en la descripción */
 .tarea-descripcion {
     margin: 0.25rem 0 0;
     color: #3e4c59;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 /* Datos secundarios (prioridad, categoría y fecha) en fila */
 .tarea-datos {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem 1rem;
     list-style: none;
     padding: 0;
@@ -127,67 +352,90 @@ body {
     background-color: #e4e7eb;
 }
 
-/* Colores por prioridad */
+/* Colores por prioridad (el texto "Prioridad alta/media/baja" ya la indica) */
 .prioridad-alta {
-    background-color: #fde8e8;
-    color: #9b1c1c;
+    background-color: var(--color-peligro-fondo);
+    color: var(--color-peligro-oscuro);
 }
 
 .prioridad-media {
-    background-color: #fff4e5;
-    color: #8a4b08;
+    background-color: var(--color-aviso-fondo);
+    color: var(--color-aviso);
 }
 
 .prioridad-baja {
-    background-color: #e3f9e5;
-    color: #1d6b2c;
+    background-color: var(--color-exito-fondo);
+    color: var(--color-exito);
 }
 
-/* ---------- Botones (fase 2) ---------- */
-
-.boton {
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    border: 1px solid #9aa5b1;
-    border-radius: 4px;
-    background-color: #ffffff;
-    color: #1f2933;
-    font: inherit;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.boton:hover {
-    background-color: #f0f4f8;
-}
-
-.boton-principal {
-    border-color: #2f4858;
-    background-color: #2f4858;
-    color: #ffffff;
-}
-
-.boton-principal:hover {
-    background-color: #243b4a;
-}
-
-/* Título de la página y botón principal en la misma línea */
-.cabecera-pagina {
+/* Acciones al pie de la tarjeta, separadas por una línea */
+.tarea-acciones {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
     gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #eef2f7;
 }
 
-/* ---------- Formulario de tarea (fase 2) ---------- */
+/* Los formularios de un solo botón no ocupan una línea propia */
+.tarea-acciones form {
+    margin: 0;
+}
+
+/* "Eliminar" se aparta al extremo derecho para no pulsarlo sin querer */
+.accion-separada {
+    margin-left: auto;
+}
+
+
+/* ---------- 9. Estados de la tarea (RF-05, RF-08) ---------- */
+
+/* Completada: atenuada y con el título tachado */
+.tarea-completada {
+    background-color: #fafbfc;
+}
+
+.tarea-completada .tarea-titulo {
+    text-decoration: line-through;
+    color: #7b8794;
+}
+
+.estado-completada {
+    color: var(--color-exito);
+}
+
+/* Vencida (pendiente con fecha anterior a hoy). No depende solo del color:
+   lleva la etiqueta "⚠ Vencida", el texto "(plazo superado)" junto a la
+   fecha y un borde izquierdo más grueso. */
+.tarea-vencida {
+    border-color: var(--color-peligro-borde);
+    border-left-color: var(--color-peligro);
+    background-color: #fffafa;
+}
+
+.estado-vencida {
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background-color: var(--color-peligro);
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.fecha-vencida {
+    color: var(--color-peligro);
+    font-weight: 700;
+}
+
+
+/* ---------- 10. Formulario de tarea (RF-01, RF-03, RF-09) ---------- */
 
 .formulario {
     max-width: 640px;
     padding: 1rem;
-    background-color: #ffffff;
-    border: 1px solid #d9e2ec;
-    border-radius: 6px;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
 }
 
 .campo {
@@ -196,7 +444,22 @@ body {
     margin-bottom: 1rem;
 }
 
-/* Prioridad y categoría una al lado de la otra; en móvil, una debajo de otra */
+.campo label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.campo textarea {
+    resize: vertical;
+}
+
+.obligatorio {
+    font-weight: normal;
+    font-size: 0.85rem;
+    color: var(--color-texto-suave);
+}
+
+/* Prioridad y categoría: una debajo de otra en móvil, en fila si caben */
 .fila-campos {
     display: flex;
     flex-wrap: wrap;
@@ -207,36 +470,15 @@ body {
     flex: 1 1 200px;
 }
 
-.campo label {
-    margin-bottom: 0.25rem;
-    font-weight: 600;
-}
-
-.obligatorio {
-    font-weight: normal;
-    font-size: 0.85rem;
-    color: #52606d;
-}
-
-.campo input,
-.campo textarea,
-.campo select {
-    width: 100%;
-    padding: 0.5rem;
-    border: 1px solid #9aa5b1;
-    border-radius: 4px;
-    font: inherit;
-}
-
 /* Campo con error de validación (RF-09) */
 .campo-con-error input,
 .campo-con-error select {
-    border-color: #c81e1e;
+    border: 2px solid var(--color-peligro);
 }
 
 .error-campo {
     margin: 0.25rem 0 0;
-    color: #c81e1e;
+    color: var(--color-peligro);
     font-size: 0.9rem;
 }
 
@@ -246,119 +488,60 @@ body {
     gap: 0.5rem;
 }
 
-/* ---------- Acciones de cada tarea (fase 3) ---------- */
 
-/* Fila de botones pequeños al pie de la tarjeta, separada por una línea */
-.tarea-acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid #eef2f7;
-}
+/* ---------- 11. Confirmación de borrado (RF-04) ---------- */
 
-.boton-pequeno {
-    padding: 0.25rem 0.75rem;
-    font-size: 0.875rem;
-}
-
-/* ---------- Completar, reabrir y eliminar (fase 4) ---------- */
-
-/* Los formularios de un solo botón no deben ocupar una línea propia */
-.tarea-acciones form {
-    margin: 0;
-}
-
-/* "Eliminar" se aparta al extremo derecho de la tarjeta */
-.accion-separada {
-    margin-left: auto;
-}
-
-.boton-exito {
-    border-color: #1d6b2c;
-    color: #1d6b2c;
-}
-
-.boton-exito:hover {
-    background-color: #e3f9e5;
-}
-
-/* Variante discreta para el listado: solo texto y borde en rojo */
-.boton-peligro-suave {
-    border-color: #e0a3a3;
-    color: #9b1c1c;
-}
-
-.boton-peligro-suave:hover {
-    background-color: #fde8e8;
-}
-
-/* Variante destacada para la confirmación definitiva */
-.boton-peligro {
-    border-color: #c81e1e;
-    background-color: #c81e1e;
-    color: #ffffff;
-}
-
-.boton-peligro:hover {
-    background-color: #9b1c1c;
-}
-
-/* Página de confirmación de borrado */
 .confirmacion {
     max-width: 640px;
     padding: 1rem;
-    background-color: #ffffff;
-    border: 1px solid #e0a3a3;
-    border-radius: 6px;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-peligro-borde);
+    border-radius: var(--radio);
 }
 
 .confirmacion-tarea {
     padding: 0.5rem 0.75rem;
-    background-color: #f5f7fa;
+    background-color: var(--color-fondo);
     border-radius: 4px;
+    overflow-wrap: anywhere;
 }
 
-/* ---------- Barra de filtros (fase 5) ---------- */
 
-.filtros {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    padding: 0.75rem 1rem;
-    background-color: #ffffff;
-    border: 1px solid #d9e2ec;
-    border-radius: 6px;
-}
+/* ---------- 12. Pantallas anchas (tableta y escritorio) ---------- */
 
-.filtro {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 140px;
-}
+@media (min-width: 720px) {
+    h1 {
+        font-size: 1.75rem;
+    }
 
-.filtro-busqueda {
-    flex: 2 1 220px;
-}
+    .contenedor {
+        padding: 1.5rem;
+    }
 
-.filtro label {
-    margin-bottom: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-}
+    .tarea {
+        padding: 0.75rem 1rem;
+    }
 
-.filtro input,
-.filtro select {
-    padding: 0.5rem;
-    border: 1px solid #9aa5b1;
-    border-radius: 4px;
-    font: inherit;
-}
+    /* Filtros: la búsqueda comparte fila con los desplegables y los
+       botones se colocan al final; si no cabe todo, pasa a otra línea */
+    .filtros {
+        padding: 0.75rem 1rem;
+    }
 
-.filtros-acciones {
-    display: flex;
-    gap: 0.5rem;
+    .filtro {
+        flex: 1 1 150px;
+    }
+
+    .filtro-busqueda {
+        flex: 2 1 240px;
+    }
+
+    .filtros-acciones {
+        flex-basis: auto;
+    }
+
+    .filtros-acciones .boton {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
 }

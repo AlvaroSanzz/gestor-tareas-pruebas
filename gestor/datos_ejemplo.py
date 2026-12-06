@@ -15,6 +15,10 @@ existe ya otra con el mismo título.
 from datetime import date, timedelta
 
 import click
+# with_appcontext garantiza que el comando se ejecuta dentro del contexto de
+# la aplicación (necesario para acceder a la base de datos), también cuando
+# se invoca desde las pruebas y no desde la terminal.
+from flask.cli import with_appcontext
 
 from . import repositorio
 
@@ -76,6 +80,7 @@ def _tareas_ejemplo():
 
 
 @click.command("cargar-ejemplos")
+@with_appcontext
 def cargar_ejemplos():
     """Carga tareas de ejemplo en la base de datos sin duplicarlas."""
     insertadas = 0

@@ -41,6 +41,15 @@
                             {% endif %}
                         </li>
                     </ul>
+
+                    {# Acciones de la tarea. aria-label incluye el título para
+                       que un lector de pantalla distinga los botones de
+                       cada tarea. #}
+                    <div class="tarea-acciones">
+                        <a class="boton boton-pequeno"
+                           href="{{ url_for('tareas.editar', tarea_id=tarea.id) }}"
+                           aria-label="Editar «{{ tarea.titulo }}»">Editar</a>
+                    </div>
                 </li>
             {% endfor %}
         </ul>

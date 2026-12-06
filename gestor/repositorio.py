@@ -46,6 +46,40 @@ def crear(titulo, descripcion=None, fecha_limite=None, prioridad="media",
     return cursor.lastrowid
 
 
+def obtener(tarea_id):
+    """Devuelve la tarea con ese id, o None si no existe."""
+    return get_db().execute(
+        """
+        SELECT id, titulo, descripcion, fecha_limite, prioridad, categoria,
+               completada
+        FROM tareas
+        WHERE id = ?
+        """,
+        (tarea_id,),
+    ).fetchone()
+
+
+def actualizar(tarea_id, titulo, descripcion, fecha_limite, prioridad,
+               categoria):
+    """Modifica los campos editables de una tarea (RF-03).
+
+    También actualiza actualizada_en con la fecha y hora actuales (UTC).
+    Devuelve True si la tarea existía y se ha modificado.
+    """
+    db = get_db()
+    cursor = db.execute(
+        """
+        UPDATE tareas
+        SET titulo = ?, descripcion = ?, fecha_limite = ?, prioridad = ?,
+            categoria = ?, actualizada_en = CURRENT_TIMESTAMP
+        WHERE id = ?
+        """,
+        (titulo, descripcion, fecha_limite, prioridad, categoria, tarea_id),
+    )
+    db.commit()
+    return cursor.rowcount == 1
+
+
 def existe_titulo(titulo):
     """Indica si ya hay una tarea con exactamente ese título."""
     fila = get_db().execute(

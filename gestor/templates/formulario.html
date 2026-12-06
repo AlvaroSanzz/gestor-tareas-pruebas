@@ -4,7 +4,8 @@
      - valores: valores con los que se rellenan los campos.
      - errores: diccionario {campo: mensaje} de la validación.
      - prioridades, categorias: opciones de los desplegables (constantes.py).
-   Se reutilizará en la fase 3 para editar tareas. #}
+   Se usa tanto para crear (ruta "nueva") como para editar (ruta "editar").
+   El formulario se envía a la misma dirección desde la que se abrió. #}
 {% extends "base.html" %}
 
 {# Muestra el mensaje de error de un campo, si lo hay. El id permite

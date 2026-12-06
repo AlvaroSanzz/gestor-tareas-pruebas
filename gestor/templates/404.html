@@ -1,0 +1,10 @@
+{# Página que se muestra cuando la tarea o la dirección no existen #}
+{% extends "base.html" %}
+
+{% block titulo %}Página no encontrada · Gestor de tareas{% endblock %}
+
+{% block contenido %}
+    <h1>No encontrado</h1>
+    <p>La tarea o la página que buscas no existe. Puede que se haya eliminado.</p>
+    <p><a class="boton" href="{{ url_for('tareas.lista') }}">Volver al listado</a></p>
+{% endblock %}

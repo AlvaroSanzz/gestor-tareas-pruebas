@@ -245,3 +245,20 @@ body {
     flex-wrap: wrap;
     gap: 0.5rem;
 }
+
+/* ---------- Acciones de cada tarea (fase 3) ---------- */
+
+/* Fila de botones pequeños al pie de la tarjeta, separada por una línea */
+.tarea-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #eef2f7;
+}
+
+.boton-pequeno {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+}

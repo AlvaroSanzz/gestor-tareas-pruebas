@@ -4,6 +4,7 @@
      - valores: valores con los que se rellenan los campos.
      - errores: diccionario {campo: mensaje} de la validación.
      - prioridades, categorias: opciones de los desplegables (constantes.py).
+     - volver, url_volver: filtros del listado de origen y su URL.
    Se usa tanto para crear (ruta "nueva") como para editar (ruta "editar").
    El formulario se envía a la misma dirección desde la que se abrió. #}
 {% extends "base.html" %}
@@ -27,6 +28,9 @@
     <h1>{{ titulo_pagina }}</h1>
 
     <form class="formulario" method="post">
+        {# Filtros del listado del que se viene, para regresar a él #}
+        <input type="hidden" name="volver" value="{{ volver }}">
+
         <div class="campo {{ 'campo-con-error' if errores.titulo }}">
             <label for="titulo">Título <span class="obligatorio">(obligatorio)</span></label>
             <input type="text" id="titulo" name="titulo"
@@ -75,7 +79,7 @@
 
         <div class="acciones-formulario">
             <button type="submit" class="boton boton-principal">{{ texto_boton }}</button>
-            <a class="boton" href="{{ url_for('tareas.lista') }}">Cancelar</a>
+            <a class="boton" href="{{ url_volver }}">Cancelar</a>
         </div>
     </form>
 {% endblock %}

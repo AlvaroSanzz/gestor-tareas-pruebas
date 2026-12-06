@@ -1,15 +1,75 @@
-{# Listado de tareas (RF-02). En fases posteriores se añadirán los botones
-   de acción, los filtros, la búsqueda, el orden y el aviso de vencidas. #}
+{# Listado de tareas (RF-02) con filtros (RF-06), orden (RF-07) y
+   búsqueda (RF-10).
+   Variables que recibe:
+     - tareas: tareas que cumplen los filtros.
+     - filtros: valores actuales de estado, prioridad, q y orden.
+     - hay_filtros: hay algún filtro que reduce los resultados.
+     - hay_cambios: hay algún filtro u orden distinto del habitual.
+     - volver: filtros activos como cadena de consulta; se pasa a las
+       acciones para regresar después a este mismo listado. #}
 {% extends "base.html" %}
 
 {% block contenido %}
     <div class="cabecera-pagina">
         <h1>Mis tareas</h1>
-        <a class="boton boton-principal" href="{{ url_for('tareas.nueva') }}">+ Nueva tarea</a>
+        <a class="boton boton-principal" href="{{ url_for('tareas.nueva', volver=volver or none) }}">+ Nueva tarea</a>
     </div>
 
+    {# Barra de filtros. Es un formulario GET: los filtros quedan en la URL,
+       así que se pueden combinar, recargar y guardar en marcadores. #}
+    <form class="filtros" method="get" action="{{ url_for('tareas.lista') }}" role="search">
+        <div class="filtro filtro-busqueda">
+            <label for="q">Buscar en el título</label>
+            <input type="search" id="q" name="q" value="{{ filtros.q }}"
+                   placeholder="Ej.: examen" maxlength="200">
+        </div>
+
+        <div class="filtro">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="">Todos</option>
+                {% for estado in estados %}
+                    <option value="{{ estado }}" {{ 'selected' if filtros.estado == estado }}>
+                        {{ estado | capitalize }}s
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filtro">
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad" name="prioridad">
+                <option value="">Todas</option>
+                {% for prioridad in prioridades %}
+                    <option value="{{ prioridad }}" {{ 'selected' if filtros.prioridad == prioridad }}>
+                        {{ prioridad | capitalize }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filtro">
+            <label for="orden">Ordenar por</label>
+            <select id="orden" name="orden">
+                {% for clave, texto in ordenes.items() %}
+                    <option value="{{ clave }}" {{ 'selected' if filtros.orden == clave }}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filtros-acciones">
+            <button type="submit" class="boton boton-principal">Aplicar</button>
+            {% if hay_cambios %}
+                <a class="boton" href="{{ url_for('tareas.lista') }}">Limpiar filtros</a>
+            {% endif %}
+        </div>
+    </form>
+
     {% if tareas %}
-        <p class="resumen">{{ tareas | length }} tarea{{ "s" if tareas | length != 1 }}</p>
+        <p class="resumen">
+            {{ tareas | length }} tarea{{ "s" if tareas | length != 1 }}
+            {%- if hay_filtros %} coinciden con los filtros{% endif %}
+        </p>
 
         <ul class="lista-tareas">
             {% for tarea in tareas %}
@@ -44,11 +104,13 @@
 
                     {# Acciones de la tarea. aria-label incluye el título para
                        que un lector de pantalla distinga los botones de
-                       cada tarea. #}
+                       cada tarea. Todas reciben "volver" para regresar a
+                       este listado con los mismos filtros. #}
                     <div class="tarea-acciones">
                         {# Cambiar estado (RF-05): formulario POST de un solo
                            botón, porque modifica datos #}
                         <form method="post" action="{{ url_for('tareas.cambiar_estado', tarea_id=tarea.id) }}">
+                            <input type="hidden" name="volver" value="{{ volver }}">
                             {% if tarea.completada %}
                                 <button type="submit" class="boton boton-pequeno"
                                         aria-label="Reabrir «{{ tarea.titulo }}»">↺ Reabrir</button>
@@ -59,18 +121,24 @@
                         </form>
 
                         <a class="boton boton-pequeno"
-                           href="{{ url_for('tareas.editar', tarea_id=tarea.id) }}"
+                           href="{{ url_for('tareas.editar', tarea_id=tarea.id, volver=volver or none) }}"
                            aria-label="Editar «{{ tarea.titulo }}»">Editar</a>
 
                         {# Eliminar (RF-04): enlace a la página de confirmación;
                            se aparta a la derecha para evitar pulsarlo sin querer #}
                         <a class="boton boton-pequeno boton-peligro-suave accion-separada"
-                           href="{{ url_for('tareas.eliminar', tarea_id=tarea.id) }}"
+                           href="{{ url_for('tareas.eliminar', tarea_id=tarea.id, volver=volver or none) }}"
                            aria-label="Eliminar «{{ tarea.titulo }}»">Eliminar</a>
                     </div>
                 </li>
             {% endfor %}
         </ul>
+    {% elif hay_filtros %}
+        {# Hay tareas, pero ninguna cumple los filtros #}
+        <div class="vacio">
+            <p>Ninguna tarea coincide con los filtros seleccionados.</p>
+            <p><a class="boton" href="{{ url_for('tareas.lista') }}">Limpiar filtros y ver todas</a></p>
+        </div>
     {% else %}
         <p class="vacio">
             Todavía no hay tareas. Crea la primera con el botón

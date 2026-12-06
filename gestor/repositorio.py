@@ -7,22 +7,63 @@ Todas las consultas usan parámetros (?) en lugar de concatenar texto, lo que
 evita la inyección SQL.
 """
 
-from .db import get_db
+from .constantes import ORDEN_POR_DEFECTO
+from .db import get_db, normalizar
+
+# Traducción de cada orden del listado (constantes.ORDENES) a SQL (RF-07).
+# El texto del ORDER BY sale siempre de este diccionario y nunca de lo que
+# escribe el usuario, así que no hay riesgo de inyección SQL.
+# "fecha_limite IS NULL" vale 0 para las tareas con fecha y 1 para las que no
+# la tienen, por lo que estas quedan al final en ambos sentidos.
+# "id DESC" desempata: entre tareas con la misma fecha, la más reciente antes.
+_ORDEN_SQL = {
+    "recientes": "id DESC",
+    "fecha_asc": "fecha_limite IS NULL, fecha_limite ASC, id DESC",
+    "fecha_desc": "fecha_limite IS NULL, fecha_limite DESC, id DESC",
+}
 
 
-def listar():
-    """Devuelve todas las tareas, las más recientes primero (RF-02).
+def listar(estado=None, prioridad=None, texto=None,
+           orden=ORDEN_POR_DEFECTO):
+    """Devuelve las tareas que cumplen los filtros indicados (RF-02).
 
-    El filtrado, la búsqueda y la ordenación por fecha límite se añadirán en
-    la fase 5.
+    Todos los filtros son opcionales y combinables:
+    :param estado: "pendiente" o "completada" (RF-06).
+    :param prioridad: "alta", "media" o "baja" (RF-06).
+    :param texto: texto a buscar en el título, sin distinguir mayúsculas
+        ni tildes (RF-10).
+    :param orden: una de las claves de constantes.ORDENES (RF-07).
     """
+    condiciones = []
+    parametros = []
+
+    if estado == "pendiente":
+        condiciones.append("completada = 0")
+    elif estado == "completada":
+        condiciones.append("completada = 1")
+
+    if prioridad:
+        condiciones.append("prioridad = ?")
+        parametros.append(prioridad)
+
+    if texto:
+        # instr() busca el texto literalmente. Con LIKE, los caracteres % y _
+        # escritos por el usuario actuarían como comodines.
+        condiciones.append("instr(normalizar(titulo), ?) > 0")
+        parametros.append(normalizar(texto))
+
+    where = "WHERE " + " AND ".join(condiciones) if condiciones else ""
+    order_by = _ORDEN_SQL.get(orden, _ORDEN_SQL[ORDEN_POR_DEFECTO])
+
     return get_db().execute(
-        """
+        f"""
         SELECT id, titulo, descripcion, fecha_limite, prioridad, categoria,
                completada
         FROM tareas
-        ORDER BY id DESC
-        """
+        {where}
+        ORDER BY {order_by}
+        """,
+        parametros,
     ).fetchall()
 
 

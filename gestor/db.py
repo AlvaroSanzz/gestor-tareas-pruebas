@@ -5,8 +5,37 @@ reutilizarla durante esa petición y se cierra automáticamente al terminar.
 """
 
 import sqlite3
+import unicodedata
 
 from flask import current_app, g
+
+
+def normalizar(texto):
+    """Prepara un texto para buscar sin distinguir mayúsculas ni tildes (RF-10).
+
+    - Pasa a minúsculas con casefold() (más completo que lower()).
+    - Quita tildes y diéresis: "á" -> "a", "ü" -> "u".
+    - Conserva la "ñ", que en español es una letra distinta de la "n" y no
+      una "n" con acento: así "año" no coincide con "ano".
+
+    Ejemplo: normalizar("EXÁMENES de Begoña") -> "examenes de begoña"
+    """
+    if texto is None:
+        return None
+    # NFC agrupa las letras que vengan descompuestas (letra + tilde por
+    # separado), para tratar igual cualquier forma de escribirlas.
+    texto = unicodedata.normalize("NFC", texto).casefold()
+    resultado = []
+    for caracter in texto:
+        if caracter == "ñ":
+            resultado.append(caracter)
+            continue
+        # NFD separa la letra base de su tilde ("á" -> "a" + "´");
+        # se descartan las marcas diacríticas (categoría Unicode "Mn").
+        for parte in unicodedata.normalize("NFD", caracter):
+            if unicodedata.category(parte) != "Mn":
+                resultado.append(parte)
+    return "".join(resultado)
 
 
 def get_db():
@@ -16,6 +45,9 @@ def get_db():
         # sqlite3.Row permite acceder a las columnas por nombre:
         # tarea["titulo"] en lugar de tarea[1].
         g.db.row_factory = sqlite3.Row
+        # Se registra normalizar() como función SQL para usarla en las
+        # consultas de búsqueda: WHERE instr(normalizar(titulo), ?) > 0
+        g.db.create_function("normalizar", 1, normalizar, deterministic=True)
     return g.db
 
 

@@ -121,10 +121,10 @@ def actualizar(tarea_id, titulo, descripcion, fecha_limite, prioridad,
     """Modifica los campos editables de una tarea (RF-03).
 
     También actualiza actualizada_en con la fecha y hora actuales (UTC).
-    Devuelve True si la tarea existía y se ha modificado.
+    Las rutas comprueban antes que la tarea existe.
     """
     db = get_db()
-    cursor = db.execute(
+    db.execute(
         """
         UPDATE tareas
         SET titulo = ?, descripcion = ?, fecha_limite = ?, prioridad = ?,
@@ -134,15 +134,13 @@ def actualizar(tarea_id, titulo, descripcion, fecha_limite, prioridad,
         (titulo, descripcion, fecha_limite, prioridad, categoria, tarea_id),
     )
     db.commit()
-    return cursor.rowcount == 1
 
 
 def eliminar(tarea_id):
-    """Borra una tarea (RF-04). Devuelve True si existía."""
+    """Borra una tarea (RF-04)."""
     db = get_db()
-    cursor = db.execute("DELETE FROM tareas WHERE id = ?", (tarea_id,))
+    db.execute("DELETE FROM tareas WHERE id = ?", (tarea_id,))
     db.commit()
-    return cursor.rowcount == 1
 
 
 def cambiar_estado(tarea_id):
@@ -150,10 +148,9 @@ def cambiar_estado(tarea_id):
 
     El cambio se hace en una sola sentencia (1 - completada), así no depende
     de un valor leído antes que podría estar desactualizado.
-    Devuelve True si la tarea existía.
     """
     db = get_db()
-    cursor = db.execute(
+    db.execute(
         """
         UPDATE tareas
         SET completada = 1 - completada,
@@ -163,7 +160,6 @@ def cambiar_estado(tarea_id):
         (tarea_id,),
     )
     db.commit()
-    return cursor.rowcount == 1
 
 
 def existe_titulo(titulo):

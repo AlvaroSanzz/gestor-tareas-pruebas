@@ -536,6 +536,12 @@ textarea:focus-visible {
         flex: 2 1 240px;
     }
 
+    /* El desplegable de orden tiene los textos más largos: con este ancho
+       mínimo "Fecha: más próxima" se lee completo y no se recorta */
+    .filtro-orden {
+        min-width: 14rem;
+    }
+
     .filtros-acciones {
         flex-basis: auto;
     }

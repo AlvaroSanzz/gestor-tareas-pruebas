@@ -1,5 +1,9 @@
+# Versiones acotadas: se admite cualquier versión compatible de la misma
+# versión mayor y se evita que una versión mayor nueva rompa la aplicación.
+# Versiones con las que se ha desarrollado y probado: Flask 3.1.3, pytest 9.2.0.
+
 # Framework web (incluye Werkzeug, Jinja2, Click, itsdangerous y Blinker)
 Flask>=3.1,<4
 
 # Pruebas automáticas
-pytest>=8
+pytest>=8,<10

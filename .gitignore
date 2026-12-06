@@ -1,0 +1,16 @@
+# Entorno virtual
+.venv/
+
+# Base de datos local y otros datos de la instancia
+instance/
+
+# Archivos generados por Python y pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

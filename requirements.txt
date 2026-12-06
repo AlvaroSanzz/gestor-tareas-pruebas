@@ -1,0 +1,5 @@
+# Framework web (incluye Werkzeug, Jinja2, Click, itsdangerous y Blinker)
+Flask>=3.1,<4
+
+# Pruebas automáticas
+pytest>=8

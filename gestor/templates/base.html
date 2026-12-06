@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <!-- Necesario para que la página se adapte a pantallas de móvil (RNF-04) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Gestor de tareas{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+    <header class="cabecera">
+        <a class="logo" href="{{ url_for('tareas.inicio') }}">Gestor de tareas</a>
+    </header>
+
+    <main class="contenedor">
+        {# Mensajes flash: confirmaciones y avisos tras crear, editar o borrar #}
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                <ul class="mensajes">
+                    {% for categoria, mensaje in mensajes %}
+                        <li class="mensaje mensaje-{{ categoria }}">{{ mensaje }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {# Cada página rellena este bloque con su contenido #}
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>

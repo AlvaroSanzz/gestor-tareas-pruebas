@@ -1,0 +1,58 @@
+/* Estilos del gestor de tareas.
+   Fase 0: estilos básicos de la página. El diseño completo y responsive
+   (RNF-04) se termina en la fase 6. */
+
+/* Que el ancho de los elementos incluya el relleno y el borde */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    color: #1f2933;
+    background-color: #f5f7fa;
+}
+
+/* Cabecera superior */
+.cabecera {
+    padding: 0.75rem 1rem;
+    background-color: #2f4858;
+}
+
+.logo {
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Contenido centrado con un ancho máximo legible */
+.contenedor {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+/* Mensajes flash */
+.mensajes {
+    list-style: none;
+    padding: 0;
+}
+
+.mensaje {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    border-radius: 4px;
+    background-color: #e3f2fd;
+}
+
+.mensaje-exito {
+    background-color: #e3f9e5;
+}
+
+.mensaje-error {
+    background-color: #fde8e8;
+}

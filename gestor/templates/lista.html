@@ -3,7 +3,10 @@
 {% extends "base.html" %}
 
 {% block contenido %}
-    <h1>Mis tareas</h1>
+    <div class="cabecera-pagina">
+        <h1>Mis tareas</h1>
+        <a class="boton boton-principal" href="{{ url_for('tareas.nueva') }}">+ Nueva tarea</a>
+    </div>
 
     {% if tareas %}
         <p class="resumen">{{ tareas | length }} tarea{{ "s" if tareas | length != 1 }}</p>
@@ -43,7 +46,8 @@
         </ul>
     {% else %}
         <p class="vacio">
-            Todavía no hay tareas. Puedes cargar tareas de ejemplo con
+            Todavía no hay tareas. Crea la primera con el botón
+            «Nueva tarea» o carga tareas de ejemplo con
             <code>flask --app app cargar-ejemplos</code>.
         </p>
     {% endif %}

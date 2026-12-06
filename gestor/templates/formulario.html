@@ -1,0 +1,80 @@
+{# Formulario de tarea (RF-01, RF-09).
+   Variables que recibe:
+     - titulo_pagina, texto_boton: textos de la página y del botón.
+     - valores: valores con los que se rellenan los campos.
+     - errores: diccionario {campo: mensaje} de la validación.
+     - prioridades, categorias: opciones de los desplegables (constantes.py).
+   Se reutilizará en la fase 3 para editar tareas. #}
+{% extends "base.html" %}
+
+{# Muestra el mensaje de error de un campo, si lo hay. El id permite
+   asociarlo al campo con aria-describedby (accesibilidad). #}
+{% macro error_campo(nombre) %}
+    {% if errores[nombre] %}
+        <p class="error-campo" id="error-{{ nombre }}">{{ errores[nombre] }}</p>
+    {% endif %}
+{% endmacro %}
+
+{# Atributos comunes de un campo con error #}
+{% macro atributos_error(nombre) -%}
+    {% if errores[nombre] %}aria-invalid="true" aria-describedby="error-{{ nombre }}"{% endif %}
+{%- endmacro %}
+
+{% block titulo %}{{ titulo_pagina }} · Gestor de tareas{% endblock %}
+
+{% block contenido %}
+    <h1>{{ titulo_pagina }}</h1>
+
+    <form class="formulario" method="post">
+        <div class="campo {{ 'campo-con-error' if errores.titulo }}">
+            <label for="titulo">Título <span class="obligatorio">(obligatorio)</span></label>
+            <input type="text" id="titulo" name="titulo"
+                   value="{{ valores.titulo }}" maxlength="{{ titulo_max }}"
+                   required autofocus {{ atributos_error('titulo') }}>
+            {{ error_campo('titulo') }}
+        </div>
+
+        <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" rows="4">{{ valores.descripcion or "" }}</textarea>
+        </div>
+
+        <div class="campo {{ 'campo-con-error' if errores.fecha_limite }}">
+            <label for="fecha_limite">Fecha límite</label>
+            <input type="date" id="fecha_limite" name="fecha_limite"
+                   value="{{ valores.fecha_limite or '' }}" {{ atributos_error('fecha_limite') }}>
+            {{ error_campo('fecha_limite') }}
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo {{ 'campo-con-error' if errores.prioridad }}">
+                <label for="prioridad">Prioridad</label>
+                <select id="prioridad" name="prioridad" {{ atributos_error('prioridad') }}>
+                    {% for prioridad in prioridades %}
+                        <option value="{{ prioridad }}" {{ 'selected' if valores.prioridad == prioridad }}>
+                            {{ prioridad | capitalize }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {{ error_campo('prioridad') }}
+            </div>
+
+            <div class="campo {{ 'campo-con-error' if errores.categoria }}">
+                <label for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" {{ atributos_error('categoria') }}>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria }}" {{ 'selected' if valores.categoria == categoria }}>
+                            {{ categoria }}
+                        </option>
+                    {% endfor %}
+                </select>
+                {{ error_campo('categoria') }}
+            </div>
+        </div>
+
+        <div class="acciones-formulario">
+            <button type="submit" class="boton boton-principal">{{ texto_boton }}</button>
+            <a class="boton" href="{{ url_for('tareas.lista') }}">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

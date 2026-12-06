@@ -262,3 +262,60 @@ body {
     padding: 0.25rem 0.75rem;
     font-size: 0.875rem;
 }
+
+/* ---------- Completar, reabrir y eliminar (fase 4) ---------- */
+
+/* Los formularios de un solo botón no deben ocupar una línea propia */
+.tarea-acciones form {
+    margin: 0;
+}
+
+/* "Eliminar" se aparta al extremo derecho de la tarjeta */
+.accion-separada {
+    margin-left: auto;
+}
+
+.boton-exito {
+    border-color: #1d6b2c;
+    color: #1d6b2c;
+}
+
+.boton-exito:hover {
+    background-color: #e3f9e5;
+}
+
+/* Variante discreta para el listado: solo texto y borde en rojo */
+.boton-peligro-suave {
+    border-color: #e0a3a3;
+    color: #9b1c1c;
+}
+
+.boton-peligro-suave:hover {
+    background-color: #fde8e8;
+}
+
+/* Variante destacada para la confirmación definitiva */
+.boton-peligro {
+    border-color: #c81e1e;
+    background-color: #c81e1e;
+    color: #ffffff;
+}
+
+.boton-peligro:hover {
+    background-color: #9b1c1c;
+}
+
+/* Página de confirmación de borrado */
+.confirmacion {
+    max-width: 640px;
+    padding: 1rem;
+    background-color: #ffffff;
+    border: 1px solid #e0a3a3;
+    border-radius: 6px;
+}
+
+.confirmacion-tarea {
+    padding: 0.5rem 0.75rem;
+    background-color: #f5f7fa;
+    border-radius: 4px;
+}

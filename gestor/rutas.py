@@ -114,6 +114,42 @@ def editar(tarea_id):
     return redirect(url_for("tareas.lista"))
 
 
+@bp.route("/tareas/<int:tarea_id>/eliminar", methods=["GET", "POST"])
+def eliminar(tarea_id):
+    """Elimina una tarea con confirmación previa (RF-04).
+
+    - GET: muestra la página de confirmación (no borra nada).
+    - POST: borra la tarea y vuelve al listado con un mensaje.
+    El borrado solo se hace con POST, de modo que abrir el enlace o recargar
+    la página nunca elimina una tarea por accidente.
+    """
+    tarea = _obtener_o_404(tarea_id)
+
+    if request.method == "GET":
+        return render_template("confirmar_eliminar.html", tarea=tarea)
+
+    repositorio.eliminar(tarea_id)
+    flash(f"Tarea «{tarea['titulo']}» eliminada.", "exito")
+    return redirect(url_for("tareas.lista"))
+
+
+@bp.route("/tareas/<int:tarea_id>/estado", methods=["POST"])
+def cambiar_estado(tarea_id):
+    """Marca una tarea como completada o la devuelve a pendiente (RF-05).
+
+    Solo admite POST porque modifica datos; un GET recibe el error 405.
+    """
+    tarea = _obtener_o_404(tarea_id)
+    repositorio.cambiar_estado(tarea_id)
+
+    # El mensaje describe el estado nuevo (el contrario del que tenía).
+    if tarea["completada"]:
+        flash(f"Tarea «{tarea['titulo']}» reabierta como pendiente.", "exito")
+    else:
+        flash(f"Tarea «{tarea['titulo']}» marcada como completada.", "exito")
+    return redirect(url_for("tareas.lista"))
+
+
 @bp.app_errorhandler(404)
 def pagina_no_encontrada(error):
     """Página propia para tareas o direcciones que no existen."""

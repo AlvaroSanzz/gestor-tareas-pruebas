@@ -80,6 +80,35 @@ def actualizar(tarea_id, titulo, descripcion, fecha_limite, prioridad,
     return cursor.rowcount == 1
 
 
+def eliminar(tarea_id):
+    """Borra una tarea (RF-04). Devuelve True si existía."""
+    db = get_db()
+    cursor = db.execute("DELETE FROM tareas WHERE id = ?", (tarea_id,))
+    db.commit()
+    return cursor.rowcount == 1
+
+
+def cambiar_estado(tarea_id):
+    """Alterna una tarea entre pendiente y completada (RF-05).
+
+    El cambio se hace en una sola sentencia (1 - completada), así no depende
+    de un valor leído antes que podría estar desactualizado.
+    Devuelve True si la tarea existía.
+    """
+    db = get_db()
+    cursor = db.execute(
+        """
+        UPDATE tareas
+        SET completada = 1 - completada,
+            actualizada_en = CURRENT_TIMESTAMP
+        WHERE id = ?
+        """,
+        (tarea_id,),
+    )
+    db.commit()
+    return cursor.rowcount == 1
+
+
 def existe_titulo(titulo):
     """Indica si ya hay una tarea con exactamente ese título."""
     fila = get_db().execute(

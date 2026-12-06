@@ -46,9 +46,27 @@
                        que un lector de pantalla distinga los botones de
                        cada tarea. #}
                     <div class="tarea-acciones">
+                        {# Cambiar estado (RF-05): formulario POST de un solo
+                           botón, porque modifica datos #}
+                        <form method="post" action="{{ url_for('tareas.cambiar_estado', tarea_id=tarea.id) }}">
+                            {% if tarea.completada %}
+                                <button type="submit" class="boton boton-pequeno"
+                                        aria-label="Reabrir «{{ tarea.titulo }}»">↺ Reabrir</button>
+                            {% else %}
+                                <button type="submit" class="boton boton-pequeno boton-exito"
+                                        aria-label="Completar «{{ tarea.titulo }}»">✓ Completar</button>
+                            {% endif %}
+                        </form>
+
                         <a class="boton boton-pequeno"
                            href="{{ url_for('tareas.editar', tarea_id=tarea.id) }}"
                            aria-label="Editar «{{ tarea.titulo }}»">Editar</a>
+
+                        {# Eliminar (RF-04): enlace a la página de confirmación;
+                           se aparta a la derecha para evitar pulsarlo sin querer #}
+                        <a class="boton boton-pequeno boton-peligro-suave accion-separada"
+                           href="{{ url_for('tareas.eliminar', tarea_id=tarea.id) }}"
+                           aria-label="Eliminar «{{ tarea.titulo }}»">Eliminar</a>
                     </div>
                 </li>
             {% endfor %}

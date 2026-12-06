@@ -1,0 +1,21 @@
+{# Página de confirmación antes de borrar una tarea (RF-04).
+   Funciona sin JavaScript: el borrado solo ocurre al enviar el formulario
+   (POST); "Cancelar" es un enlace normal que vuelve al listado. #}
+{% extends "base.html" %}
+
+{% block titulo %}Eliminar tarea · Gestor de tareas{% endblock %}
+
+{% block contenido %}
+    <h1>Eliminar tarea</h1>
+
+    <div class="confirmacion">
+        <p>¿Seguro que quieres eliminar esta tarea? Esta acción no se puede deshacer.</p>
+
+        <p class="confirmacion-tarea"><strong>{{ tarea.titulo }}</strong></p>
+
+        <form method="post" class="acciones-formulario">
+            <button type="submit" class="boton boton-peligro">Sí, eliminar</button>
+            <a class="boton" href="{{ url_for('tareas.lista') }}">Cancelar</a>
+        </form>
+    </div>
+{% endblock %}

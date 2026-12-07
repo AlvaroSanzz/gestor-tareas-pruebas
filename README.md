@@ -118,7 +118,7 @@ El proyecto tiene 139 pruebas automáticas en tres niveles:
 | Integración | `tests\integracion\` | 91 | Rutas de Flask con la base de datos: operaciones con tareas, listado, seguridad, persistencia |
 | Interfaz | `tests\interfaz\` | 12 | La aplicación arrancada y usada desde Chromium: flujos completos, validación del navegador y vista móvil |
 
-Todas usan una base de datos temporal y nunca modifican `instance\tareas.db`. El plan está en [docs/plan-pruebas.md](docs/plan-pruebas.md).
+Todas usan una base de datos temporal y nunca modifican `instance\tareas.db`. El plan está en [docs/plan-pruebas.md](docs/plan-pruebas.md) y los resultados en [docs/resultados-pruebas.md](docs/resultados-pruebas.md).
 
 ### 1. Instalar el entorno de pruebas
 
@@ -188,7 +188,8 @@ gestor-tareas/
 ├── docs/
 │   ├── definicion-proyecto.md       # Requisitos del proyecto
 │   ├── verificacion-requisitos.md   # Dónde y cómo se cumple cada requisito
-│   └── plan-pruebas.md              # Plan de pruebas: riesgos, niveles, criterios
+│   ├── plan-pruebas.md              # Plan de pruebas: riesgos, niveles, criterios
+│   └── resultados-pruebas.md        # Resultados: cobertura, fallos introducidos, limitaciones
 ├── scripts/
 │   ├── instalar.ps1          # Instala el entorno de pruebas
 │   └── probar.ps1            # Ejecuta las pruebas y guarda un log

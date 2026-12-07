@@ -123,9 +123,13 @@ def test_las_tareas_vencidas_se_distinguen_a_la_vista(page, url_base,
     expect(vencida.get_by_text("(plazo superado)")).to_be_visible()
     expect(vence_hoy.get_by_text("⚠ Vencida")).to_have_count(0)
 
-    # El borde izquierdo de la vencida tiene otro color: la marca no
-    # depende solo del texto.
-    def color_del_borde(tarea):
-        return tarea.evaluate("el => getComputedStyle(el).borderLeftColor")
+    # La marca no depende solo del texto: el borde izquierdo de la vencida
+    # tiene otro color que el de una tarea normal y que el resto de su
+    # propio borde (se destaca el lateral, no solo se colorea la tarjeta).
+    def color_del_borde(tarea, lado):
+        return tarea.evaluate(
+            "(el, lado) => getComputedStyle(el)[`border${lado}Color`]", lado)
 
-    assert color_del_borde(vencida) != color_del_borde(vence_hoy)
+    izquierdo = color_del_borde(vencida, "Left")
+    assert izquierdo != color_del_borde(vence_hoy, "Left")
+    assert izquierdo != color_del_borde(vencida, "Top")

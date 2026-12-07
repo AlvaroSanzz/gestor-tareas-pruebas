@@ -7,6 +7,7 @@ se calculan respecto al día en que se ejecutan las pruebas.
 La prueba unitaria de normalizar() está en tests/unitarias/test_normalizar.py.
 """
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -88,6 +89,46 @@ def test_orden_ascendente_y_descendente_con_sin_fecha_al_final(
     # Las dos tareas sin fecha quedan al final en ambos sentidos
     for orden in (ascendente, descendente):
         assert set(orden[-2:]) == {EXAMENES, INGLES}
+
+
+def test_orden_por_defecto_muestra_primero_las_mas_recientes(
+        client, crear_tarea, titulos_del_listado):
+    for titulo in ("Primera", "Segunda", "Tercera"):
+        crear_tarea(titulo)
+    assert titulos_del_listado(client) == ["Tercera", "Segunda", "Primera"]
+
+
+def test_orden_por_fecha_desempata_con_la_mas_reciente_primero(
+        client, crear_tarea, titulos_del_listado):
+    crear_tarea("Antigua", fecha_limite="2026-12-20")
+    crear_tarea("Nueva", fecha_limite="2026-12-20")
+    for orden in ("fecha_asc", "fecha_desc"):
+        assert titulos_del_listado(client, "orden=" + orden) == \
+            ["Nueva", "Antigua"]
+
+
+# ---------- Barra de filtros ----------
+
+def test_limpiar_filtros_aparece_solo_si_hay_algo_que_limpiar(client,
+                                                              crear_tarea):
+    crear_tarea()
+    assert "Limpiar filtros" not in client.get("/").get_data(as_text=True)
+
+    # Cambiar solo el orden no reduce resultados ("coinciden" no aparece),
+    # pero sí hay algo que limpiar.
+    pagina = client.get("/?orden=fecha_asc").get_data(as_text=True)
+    assert "Limpiar filtros" in pagina
+    assert "coinciden" not in pagina
+
+
+def test_la_barra_de_filtros_muestra_los_valores_activos(client, crear_tarea):
+    crear_tarea()
+    pagina = client.get("/?q=examen&estado=pendiente&prioridad=alta"
+                        "&orden=fecha_desc").get_data(as_text=True)
+
+    assert re.search(r'id="q" name="q" value="examen"', pagina)
+    for valor in ("pendiente", "alta", "fecha_desc"):
+        assert re.search(rf'<option value="{valor}"\s*selected>', pagina)
 
 
 # ---------- Tareas vencidas (RF-08) ----------

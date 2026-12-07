@@ -201,6 +201,44 @@ def test_tras_una_accion_se_vuelve_al_listado_filtrado(client, crear_tarea):
     assert respuesta.headers["Location"] == "/?" + filtros
 
 
+@pytest.mark.parametrize("url, datos", [
+    ("/tareas/nueva", FORMULARIO_VALIDO),
+    ("/tareas/1/editar", FORMULARIO_VALIDO),
+    ("/tareas/1/eliminar", {}),
+])
+def test_crear_editar_y_eliminar_vuelven_al_listado_filtrado(
+        client, crear_tarea, url, datos):
+    crear_tarea()
+    filtros = "estado=pendiente&q=examen&orden=fecha_asc"
+    respuesta = client.post(url, data=dict(datos, volver=filtros))
+    assert respuesta.headers["Location"] == "/?" + filtros
+
+
+def test_las_acciones_del_listado_llevan_los_filtros_activos(client,
+                                                             crear_tarea):
+    crear_tarea()
+    pagina = client.get("/?estado=pendiente&q=tarea").get_data(as_text=True)
+    volver = "volver=estado%3Dpendiente%26q%3Dtarea"
+
+    assert f'href="/tareas/nueva?{volver}"' in pagina
+    assert f'href="/tareas/1/editar?{volver}"' in pagina
+    assert f'href="/tareas/1/eliminar?{volver}"' in pagina
+    # Formulario de cambiar estado: campo oculto (el & se escapa en HTML)
+    assert 'name="volver" value="estado=pendiente&amp;q=tarea"' in pagina
+
+
+@pytest.mark.parametrize("url", [
+    "/tareas/nueva",
+    "/tareas/1/editar",
+    "/tareas/1/eliminar",
+])
+def test_cancelar_vuelve_al_listado_filtrado(client, crear_tarea, url):
+    crear_tarea()
+    pagina = client.get(url, query_string={"volver": "estado=pendiente"}) \
+        .get_data(as_text=True)
+    assert '<a class="boton" href="/?estado=pendiente">Cancelar</a>' in pagina
+
+
 @pytest.mark.parametrize("volver", ["http://externo.example/", "//externo"])
 def test_volver_nunca_redirige_fuera_de_la_aplicacion(client, crear_tarea,
                                                       volver):

@@ -13,10 +13,12 @@ branch = True
 source = gestor
 
 [report]
-# Falla si la cobertura total baja de la de partida. coverage combina líneas
-# y ramas en una sola cifra: (líneas + ramas cubiertas) / (total).
+# Falla si la cobertura total baja del umbral. coverage combina líneas y
+# ramas en una sola cifra: (líneas + ramas cubiertas) / (total).
 # Partida: (234 + 51) / (238 + 56) = 285 / 294 = 96,94 %.
-fail_under = 96.9
+# Tras las fases 2 a 4: 294 / 294 = 100 %. Cualquier línea o rama nueva
+# sin probar hará fallar la ejecución.
+fail_under = 100
 # Un decimal, para que el redondeo no oculte la diferencia con el umbral.
 precision = 1
 show_missing = True

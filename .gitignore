@@ -14,6 +14,8 @@ __pycache__/
 .coverage.*
 htmlcov/
 test-results/
+# Salida de cada ejecución de scripts/probar.ps1 (evidencias locales)
+logs/
 
 # Editores y sistema operativo
 .vscode/

@@ -28,6 +28,7 @@ Está hecha con Python, Flask, plantillas Jinja2 y CSS propio, sin JavaScript ni
 |---|---|---|
 | [Python](https://www.python.org/downloads/) | 3.10 o superior (desarrollado y probado con 3.15.2) | Ejecutar la aplicación |
 | [Git](https://git-scm.com/downloads) | Cualquier versión reciente | Descargar el proyecto (opcional: también se puede copiar la carpeta) |
+| Conexión a Internet | — | Solo para instalar: dependencias y Chromium para las pruebas de interfaz |
 
 Para comprobar las versiones instaladas, abre PowerShell y ejecuta:
 
@@ -107,32 +108,90 @@ La base de datos se crea sola en `instance\tareas.db` la primera vez que se arra
 Remove-Item instance\tareas.db
 ```
 
-## Ejecutar las pruebas
+## Pruebas
 
-Con el entorno virtual activado:
+El proyecto tiene 139 pruebas automáticas en tres niveles:
+
+| Nivel | Carpeta | Pruebas | Qué comprueban |
+|---|---|---|---|
+| Unitarias | `tests\unitarias\` | 36 | Funciones aisladas: validación, búsqueda sin tildes, filtros y formato de fechas |
+| Integración | `tests\integracion\` | 91 | Rutas de Flask con la base de datos: operaciones con tareas, listado, seguridad, persistencia |
+| Interfaz | `tests\interfaz\` | 12 | La aplicación arrancada y usada desde Chromium: flujos completos, validación del navegador y vista móvil |
+
+Todas usan una base de datos temporal y nunca modifican `instance\tareas.db`. El plan está en [docs/plan-pruebas.md](docs/plan-pruebas.md).
+
+### 1. Instalar el entorno de pruebas
+
+Requisito: Python en el PATH (ver [Requisitos previos](#requisitos-previos)) y conexión a Internet. Desde la carpeta del proyecto, en PowerShell:
 
 ```powershell
-pytest
+powershell -ExecutionPolicy Bypass -File scripts\instalar.ps1
 ```
 
-Para ver el nombre de cada prueba, usa `pytest -v`. Las pruebas usan una base de datos temporal y nunca modifican `instance\tareas.db`. Cubren:
-- la validación de formularios;
-- crear, editar, eliminar y cambiar el estado de tareas;
-- los filtros y el orden;
-- la búsqueda con tildes, ñ y mayúsculas;
-- la regla de tareas vencidas.
+El script crea el entorno virtual `.venv` (o reutiliza el que exista), instala las dependencias de `requirements-dev.txt` (las de la aplicación más pytest-cov y pytest-playwright) y descarga Chromium para las pruebas de interfaz (unos 330 MB, en `%LOCALAPPDATA%\ms-playwright`). Con `-Recrear` borra el entorno virtual y lo crea de nuevo.
+
+`-ExecutionPolicy Bypass` permite ejecutar el script aunque PowerShell tenga bloqueados los scripts, solo para esa ejecución y sin cambiar la configuración del sistema.
+
+### 2. Ejecutar las pruebas
+
+No hace falta activar el entorno virtual: el script usa el de `.venv`.
+
+```powershell
+# Todas las pruebas (unos 20 segundos)
+powershell -ExecutionPolicy Bypass -File scripts\probar.ps1
+
+# Todas, midiendo la cobertura (es lo que hay que ejecutar para comprobar el umbral)
+powershell -ExecutionPolicy Bypass -File scripts\probar.ps1 -Cobertura
+
+# Un solo nivel: unitarias, integracion o interfaz
+powershell -ExecutionPolicy Bypass -File scripts\probar.ps1 -Nivel unitarias
+
+# Pruebas de interfaz viendo el navegador (para seguirlas o hacer capturas)
+powershell -ExecutionPolicy Bypass -File scripts\probar.ps1 -Nivel interfaz -Visible
+
+# Solo las pruebas cuyo nombre contiene un texto
+powershell -ExecutionPolicy Bypass -File scripts\probar.ps1 -Filtro buscar
+```
+
+Al terminar, el script indica si todas han pasado. Su código de salida es 0 si todo ha ido bien y distinto de 0 si algo ha fallado.
+
+### 3. Resultados
+
+- **Log de cada ejecución:** `logs\pruebas_AAAA-MM-DD_HH-mm-ss_<nivel>.log`, con la fecha, el comando y la salida completa de pytest. Sirve como evidencia de la ejecución. La carpeta `logs\` no se sube a git.
+- **Informe de cobertura** (con `-Cobertura`): abre `htmlcov\index.html` en el navegador. Muestra, archivo por archivo, qué líneas y ramas se han ejecutado.
+- **Umbral de cobertura:** la cobertura se mide solo con las pruebas unitarias y de integración, y debe ser del 100 % de líneas y ramas (`fail_under` en `.coveragerc`). Si baja, la ejecución con `-Cobertura` falla. Con un solo nivel (`-Nivel unitarias -Cobertura`) se mide, pero sin exigir el umbral.
+
+### Ejecutar pytest directamente
+
+Con el entorno virtual activado también se puede usar pytest directamente:
+
+```powershell
+pytest                                   # todas
+pytest -m unitaria                       # un nivel: unitaria, integracion o interfaz
+pytest -m "not interfaz" --cov --cov-report=html   # con cobertura
+pytest -m interfaz --headed --slowmo 500           # navegador visible
+pytest -v                                # nombre de cada prueba
+```
+
+Cada prueba recibe el marcador de su nivel según la carpeta en la que está. Una prueba fuera de `unitarias\`, `integracion\` o `interfaz\` hace que pytest se detenga con un error.
 
 ## Estructura del proyecto
 
 ```
 gestor-tareas/
 ├── app.py                    # Punto de entrada: python app.py
-├── requirements.txt          # Dependencias (Flask y pytest)
-├── pytest.ini                # Configuración de las pruebas
+├── requirements.txt          # Dependencias de la aplicación (Flask y pytest)
+├── requirements-dev.txt      # Dependencias de las pruebas (pytest-cov, pytest-playwright)
+├── pytest.ini                # Configuración de pytest: niveles (marcadores) y avisos
+├── .coveragerc               # Configuración de la cobertura: ramas, umbral, informe HTML
 ├── README.md                 # Este documento
 ├── docs/
 │   ├── definicion-proyecto.md       # Requisitos del proyecto
-│   └── verificacion-requisitos.md   # Dónde y cómo se cumple cada requisito
+│   ├── verificacion-requisitos.md   # Dónde y cómo se cumple cada requisito
+│   └── plan-pruebas.md              # Plan de pruebas: riesgos, niveles, criterios
+├── scripts/
+│   ├── instalar.ps1          # Instala el entorno de pruebas
+│   └── probar.ps1            # Ejecuta las pruebas y guarda un log
 ├── gestor/                   # Código de la aplicación
 │   ├── __init__.py           # Fábrica create_app(): configura y monta la aplicación
 │   ├── config.py             # Configuración (clave secreta, ruta de la base de datos)
@@ -151,11 +210,28 @@ gestor-tareas/
 │   │   └── 404.html                 # Página "no encontrado"
 │   └── static/css/estilos.css       # Estilos responsive
 ├── tests/                    # Pruebas automáticas (pytest)
-│   ├── conftest.py           # Aplicación de prueba con base de datos temporal
-│   ├── test_validacion.py    # Validación de formularios
-│   ├── test_tareas.py        # Crear, editar, eliminar y cambiar estado
-│   └── test_listado.py       # Filtros, búsqueda, orden y vencidas
-└── instance/                 # Se crea al arrancar; contiene tareas.db (no se versiona)
+│   ├── conftest.py           # Fixtures comunes y marcador de nivel según la carpeta
+│   ├── unitarias/
+│   │   ├── test_validacion.py       # Validación de formularios
+│   │   ├── test_normalizar.py       # Texto de búsqueda sin tildes ni mayúsculas
+│   │   ├── test_filtros.py          # Lectura de los filtros de la URL
+│   │   └── test_formato_fecha.py    # Fecha en formato DD/MM/AAAA
+│   ├── integracion/
+│   │   ├── test_tareas.py           # Crear, editar, eliminar, cambiar estado, volver con filtros
+│   │   ├── test_listado.py          # Filtros, búsqueda, orden y vencidas
+│   │   ├── test_seguridad.py        # Inyección SQL y HTML, redirecciones externas
+│   │   ├── test_esquema.py          # Restricciones CHECK de la base de datos
+│   │   ├── test_persistencia.py     # Los datos siguen tras reiniciar
+│   │   └── test_auxiliares.py       # Página 404 y datos de ejemplo
+│   └── interfaz/
+│       ├── conftest.py              # Arranca la aplicación en un puerto libre con BD temporal
+│       ├── test_arranque.py         # El navegador abre la aplicación
+│       ├── test_flujos.py           # Flujos completos de usuario
+│       ├── test_validacion_navegador.py  # required y type="date"
+│       └── test_movil.py            # Vista de 375 px de ancho
+├── instance/                 # Se crea al arrancar; contiene tareas.db (no se versiona)
+├── logs/                     # Logs de scripts\probar.ps1 (no se versiona)
+└── htmlcov/                  # Informe de cobertura (no se versiona)
 ```
 
 El código está organizado en capas. Las rutas (`rutas.py`) atienden las peticiones, el acceso a datos (`repositorio.py`) contiene todo el SQL, y la presentación está en `templates/` y `static/`.

@@ -16,10 +16,16 @@ CREATE TABLE IF NOT EXISTS tareas (
 
     descripcion     TEXT,
 
-    -- Fecha límite opcional en formato ISO AAAA-MM-DD. date() devuelve NULL
-    -- si la fecha no es válida, así que la comparación falla en ese caso.
+    -- Fecha límite opcional en formato ISO AAAA-MM-DD.
+    --   - Fecha inexistente (2026-02-30): date() la convierte en otra
+    --     (2026-03-02), así que la comparación es falsa y se rechaza.
+    --   - Texto que no es una fecha (20261220, "mañana"): date() devuelve
+    --     NULL y la comparación también da NULL. Un CHECK solo rechaza
+    --     cuando el resultado es falso (no NULL), por eso hace falta
+    --     comprobar antes "date(...) IS NOT NULL".
     fecha_limite    TEXT    CHECK (fecha_limite IS NULL
-                                   OR date(fecha_limite) = fecha_limite),
+                                   OR (date(fecha_limite) IS NOT NULL
+                                       AND date(fecha_limite) = fecha_limite)),
 
     prioridad       TEXT    NOT NULL DEFAULT 'media'
                             CHECK (prioridad IN ('alta', 'media', 'baja')),

@@ -7,6 +7,8 @@ se calculan respecto al día en que se ejecutan las pruebas.
 La prueba unitaria de normalizar() está en tests/unitarias/test_normalizar.py.
 """
 
+from datetime import date, timedelta
+
 import pytest
 
 from gestor import repositorio
@@ -60,6 +62,20 @@ def test_busqueda_sin_distinguir_mayusculas_ni_tildes(client, con_ejemplos,
     assert set(titulos_del_listado(client, "q=" + texto)) == esperados
 
 
+def test_guion_bajo_se_busca_como_caracter_literal(client, crear_tarea,
+                                                   titulos_del_listado):
+    # Con LIKE, "_" sería un comodín y "a_1" encontraría también "tareas1".
+    crear_tarea("tarea_1")
+    crear_tarea("tareas1")
+    assert titulos_del_listado(client, "q=a_1") == ["tarea_1"]
+
+
+def test_busqueda_ignora_los_espacios_alrededor(client, con_ejemplos,
+                                                titulos_del_listado):
+    encontrados = titulos_del_listado(client, "q=%20%20examen%20%20")
+    assert set(encontrados) == {EXAMEN, EXAMENES}
+
+
 # ---------- Orden por fecha límite (RF-07) ----------
 
 def test_orden_ascendente_y_descendente_con_sin_fecha_al_final(
@@ -98,3 +114,16 @@ def test_listado_marca_las_vencidas_con_texto(client, con_ejemplos):
     # Vence hoy: no se marca
     pagina = client.get("/?q=regalo").get_data(as_text=True)
     assert "Vencida" not in pagina
+
+
+def test_completar_una_tarea_vencida_le_quita_la_marca(client, crear_tarea):
+    ayer = (date.today() - timedelta(days=1)).isoformat()
+    tarea_id = crear_tarea("Plazo pasado", fecha_limite=ayer)
+    assert "⚠ Vencida" in client.get("/").get_data(as_text=True)
+
+    client.post(f"/tareas/{tarea_id}/estado")
+
+    pagina = client.get("/").get_data(as_text=True)
+    assert "⚠ Vencida" not in pagina
+    assert "(plazo superado)" not in pagina
+    assert "✓ Completada" in pagina

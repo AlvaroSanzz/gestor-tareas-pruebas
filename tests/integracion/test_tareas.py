@@ -1,6 +1,8 @@
 """Pruebas de las acciones sobre tareas: crear (RF-01), editar (RF-03),
 eliminar (RF-04) y cambiar estado (RF-05)."""
 
+import re
+
 import pytest
 
 from gestor.db import get_db
@@ -44,6 +46,33 @@ def test_crear_tarea_no_valida_no_guarda_y_conserva_datos(client, leer_tarea):
     assert leer_tarea(1) is None              # no se ha guardado nada
 
 
+def test_formulario_de_nueva_tarea_se_abre_vacio_con_valores_por_defecto(
+        client):
+    respuesta = client.get("/tareas/nueva")
+    pagina = respuesta.get_data(as_text=True)
+
+    assert respuesta.status_code == 200
+    assert re.search(r'name="titulo"\s+value=""', pagina)
+    # Prioridad "media" y categoría "Otros" vienen elegidas, y nada más
+    assert re.search(r'<option value="media"\s+selected>', pagina)
+    assert re.search(r'<option value="Otros"\s+selected>', pagina)
+    assert pagina.count("selected>") == 2
+
+
+def test_crear_guarda_los_datos_limpios_y_no_los_enviados(client,
+                                                          leer_tarea):
+    # La ruta debe guardar lo que devuelve la validación (sin espacios,
+    # descripción vacía como NULL), no el texto tal como llegó.
+    client.post("/tareas/nueva", data=dict(
+        FORMULARIO_VALIDO, titulo="  Entregar  ", descripcion="   "))
+
+    tarea = leer_tarea(1)
+    assert tarea["titulo"] == "Entregar"
+    assert tarea["descripcion"] is None
+    assert tarea["prioridad"] == "alta"
+    assert tarea["categoria"] == "Estudios"
+
+
 # ---------- Editar (RF-03) ----------
 
 def test_editar_carga_los_datos_y_guarda_los_cambios(app, client, crear_tarea,
@@ -78,6 +107,26 @@ def test_editar_con_errores_no_modifica(client, crear_tarea, leer_tarea):
     assert leer_tarea(tarea_id)["titulo"] == "No cambiar"
 
 
+def test_editar_con_errores_conserva_lo_escrito_y_marca_el_campo(
+        client, crear_tarea):
+    tarea_id = crear_tarea("Título original")
+    datos = dict(FORMULARIO_VALIDO, titulo="Título nuevo",
+                 fecha_limite="2026-02-30")
+    pagina = client.post(f"/tareas/{tarea_id}/editar",
+                         data=datos).get_data(as_text=True)
+
+    assert 'value="Título nuevo"' in pagina       # no se pierde lo escrito
+    assert 'aria-invalid="true" aria-describedby="error-fecha_limite"' \
+        in pagina
+
+
+def test_editar_no_cambia_el_estado_de_la_tarea(client, crear_tarea,
+                                                leer_tarea):
+    tarea_id = crear_tarea(completada=True)
+    client.post(f"/tareas/{tarea_id}/editar", data=FORMULARIO_VALIDO)
+    assert leer_tarea(tarea_id)["completada"] == 1
+
+
 @pytest.mark.parametrize("metodo, url", [
     ("get", "/tareas/999/editar"),
     ("post", "/tareas/999/editar"),
@@ -107,6 +156,17 @@ def test_eliminar_pide_confirmacion_y_despues_borra(client, crear_tarea,
     assert respuesta.status_code == 302
     assert leer_tarea(tarea_id) is None
     assert "eliminada" in client.get("/").get_data(as_text=True)
+
+
+def test_eliminar_solo_borra_la_tarea_indicada(client, crear_tarea,
+                                               leer_tarea):
+    borrar = crear_tarea("Borrar esta")
+    conservar = crear_tarea("Conservar esta")
+
+    client.post(f"/tareas/{borrar}/eliminar")
+
+    assert leer_tarea(borrar) is None
+    assert leer_tarea(conservar)["titulo"] == "Conservar esta"
 
 
 # ---------- Cambiar estado (RF-05) ----------

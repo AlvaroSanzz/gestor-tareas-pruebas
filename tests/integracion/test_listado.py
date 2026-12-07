@@ -3,13 +3,13 @@
 
 La mayoría usan las 8 tareas de ejemplo (fixture con_ejemplos), cuyas fechas
 se calculan respecto al día en que se ejecutan las pruebas.
+
+La prueba unitaria de normalizar() está en tests/unitarias/test_normalizar.py.
 """
 
 import pytest
 
-from conftest import titulos_del_listado
 from gestor import repositorio
-from gestor.db import normalizar
 
 INFORME = "Enviar el informe trimestral al cliente"
 ITV = "Llevar el coche a la ITV"
@@ -31,7 +31,8 @@ INGLES = "Apuntarse a clases de inglés"
     ("estado=pendiente&prioridad=alta&q=informe", 1),   # todo combinado
     ("estado=xxx&prioridad=urgente&orden=hack", 8),     # valores no válidos
 ])
-def test_filtros(client, con_ejemplos, consulta, cantidad):
+def test_filtros(client, con_ejemplos, titulos_del_listado, consulta,
+                 cantidad):
     assert len(titulos_del_listado(client, consulta)) == cantidad
 
 
@@ -54,19 +55,15 @@ def test_mensaje_cuando_ningun_resultado_coincide(client, con_ejemplos):
     ("%", set()),                       # símbolos literales, no comodines
 ])
 def test_busqueda_sin_distinguir_mayusculas_ni_tildes(client, con_ejemplos,
+                                                      titulos_del_listado,
                                                       texto, esperados):
     assert set(titulos_del_listado(client, "q=" + texto)) == esperados
 
 
-def test_normalizar_quita_tildes_y_mayusculas_pero_conserva_la_ene():
-    assert normalizar("EXÁMENES de Begoña, PINGÜINO") == \
-        "examenes de begoña, pinguino"
-
-
 # ---------- Orden por fecha límite (RF-07) ----------
 
-def test_orden_ascendente_y_descendente_con_sin_fecha_al_final(client,
-                                                               con_ejemplos):
+def test_orden_ascendente_y_descendente_con_sin_fecha_al_final(
+        client, con_ejemplos, titulos_del_listado):
     ascendente = titulos_del_listado(client, "orden=fecha_asc")
     descendente = titulos_del_listado(client, "orden=fecha_desc")
 

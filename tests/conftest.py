@@ -3,14 +3,54 @@
 Cada prueba recibe una aplicación nueva con su propia base de datos en una
 carpeta temporal, así que las pruebas no dependen unas de otras y nunca
 tocan el archivo real instance/tareas.db.
+
+También asigna a cada prueba el marcador de su nivel según la carpeta en la
+que está (ver pytest_collection_modifyitems).
 """
 
 import html
 import re
+from pathlib import Path
 
 import pytest
 
 from gestor import create_app, repositorio
+
+# ---------------------------------------------------------------------------
+# Niveles de prueba
+# ---------------------------------------------------------------------------
+
+CARPETA_PRUEBAS = Path(__file__).parent
+
+# Carpeta de cada nivel -> marcador declarado en pytest.ini.
+NIVELES = {
+    "unitarias": "unitaria",
+    "integracion": "integracion",
+    "interfaz": "interfaz",
+}
+
+
+def pytest_collection_modifyitems(config, items):
+    """Añade a cada prueba el marcador del nivel de su carpeta.
+
+    Así se puede ejecutar un nivel con "pytest -m unitaria" sin tener que
+    escribir el marcador a mano en cada prueba (y sin poder olvidarlo).
+    Una prueba fuera de las carpetas de nivel detiene la ejecución, para que
+    ninguna quede sin nivel sin que nadie lo note.
+    """
+    for item in items:
+        carpeta = item.path.relative_to(CARPETA_PRUEBAS).parts[0]
+        if carpeta not in NIVELES:
+            raise pytest.UsageError(
+                f"{item.nodeid}: la prueba debe estar en una de las carpetas "
+                f"de nivel ({', '.join(NIVELES)}) dentro de tests/."
+            )
+        item.add_marker(NIVELES[carpeta])
+
+
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -55,9 +95,18 @@ def leer_tarea(app):
     return _leer
 
 
-def titulos_del_listado(client, consulta=""):
-    """Abre el listado con la cadena de consulta indicada y devuelve los
-    títulos de las tareas mostradas, en el orden en que aparecen."""
-    pagina = client.get("/?" + consulta).get_data(as_text=True)
-    return [html.unescape(titulo) for titulo
-            in re.findall(r'class="tarea-titulo">(.*?)<', pagina)]
+@pytest.fixture
+def titulos_del_listado():
+    """Devuelve una función que abre el listado con la cadena de consulta
+    indicada y devuelve los títulos de las tareas mostradas, en el orden en
+    que aparecen.
+
+    Es una fixture (y no una función importada de conftest) porque con
+    varios conftest.py en carpetas distintas "from conftest import ..."
+    podría cargar el que no es.
+    """
+    def _titulos(client, consulta=""):
+        pagina = client.get("/?" + consulta).get_data(as_text=True)
+        return [html.unescape(titulo) for titulo
+                in re.findall(r'class="tarea-titulo">(.*?)<', pagina)]
+    return _titulos

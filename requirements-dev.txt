@@ -1,0 +1,19 @@
+# Dependencias de desarrollo: todo lo necesario para ejecutar las pruebas.
+# Incluye las de la aplicación, así que basta con instalar este archivo:
+#
+#     pip install -r requirements-dev.txt
+#
+# Mismo criterio que requirements.txt: se admite cualquier versión compatible
+# y se evita que una versión mayor nueva rompa las pruebas.
+# Versiones con las que se ha probado: pytest-cov 7.1.0 (coverage 7.18.0),
+# pytest-playwright 0.10.0 (playwright 1.65.3).
+
+-r requirements.txt
+
+# Medición de cobertura de líneas y ramas (incluye coverage)
+pytest-cov>=7,<8
+
+# Pruebas de interfaz con un navegador real (incluye playwright).
+# Las versiones 0.x pueden cambiar de forma incompatible entre una versión
+# menor y la siguiente, por eso se acota a la 0.10.
+pytest-playwright>=0.10,<0.11

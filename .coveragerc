@@ -1,0 +1,28 @@
+# Configuración de la medición de cobertura (coverage.py, usado por pytest-cov).
+#
+# Uso:  pytest -m "not interfaz" --cov --cov-report=term-missing --cov-report=html
+#
+# La cobertura se mide solo con las pruebas unitarias y de integración. Las de
+# interfaz recorren mucho código de una vez y podrían ocultar huecos de las
+# otras dos.
+
+[run]
+# Mide también las ramas (cada salida de un if, bucle, etc.), no solo líneas.
+branch = True
+# Solo el código de la aplicación. app.py (3 líneas de arranque) queda fuera.
+source = gestor
+
+[report]
+# Falla si la cobertura total baja de la de partida. coverage combina líneas
+# y ramas en una sola cifra: (líneas + ramas cubiertas) / (total).
+# Partida: (234 + 51) / (238 + 56) = 285 / 294 = 96,94 %.
+fail_under = 96.9
+# Un decimal, para que el redondeo no oculte la diferencia con el umbral.
+precision = 1
+show_missing = True
+skip_covered = False
+
+[html]
+# Informe navegable: abrir htmlcov/index.html
+directory = htmlcov
+title = Cobertura del gestor de tareas

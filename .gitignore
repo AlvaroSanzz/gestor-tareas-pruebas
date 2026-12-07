@@ -9,6 +9,12 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Informes de las pruebas: cobertura y trazas de Playwright
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+
 # Editores y sistema operativo
 .vscode/
 .idea/
